@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <title>I LOVE YOU SUMU</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600&family=Great+Vibes&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000000;
+      font-family: 'Poppins', sans-serif;
+      color: #fdecf3;
+    }
+
+    #canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      background: #000000;
+    }
+
+    #audioBtn {
+      position: fixed;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 35;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(22, 6, 15, 0.72);
+      border: 1px solid rgba(234, 128, 176, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #f8c6dc;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11.5px;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #audioBtn.muted {
+      animation: soundPulse 2.6s ease-in-out infinite;
+    }
+
+    #audioBtn.playing {
+      border-color: rgba(255, 133, 188, 0.75);
+      color: #ffe3ef;
+      background: rgba(42, 10, 27, 0.82);
+      box-shadow: 0 0 16px rgba(234, 128, 176, 0.28);
+    }
+
+    #audioBtn:active {
+      transform: scale(0.95);
+    }
+
+    #audioBtn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    @keyframes soundPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(234, 128, 176, 0.34);
+      }
+      50% {
+        box-shadow: 0 0 0 7px rgba(234, 128, 176, 0);
+      }
+    }
+
+    #proposalTrigger {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px));
+      transform: translateX(-50%) translateY(14px);
+      z-index: 25;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: rgba(14, 4, 10, 0.78);
+      border: 1px solid rgba(234, 128, 176, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffd6e8;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12.5px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      outline: none;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(234, 128, 176, 0.16);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #proposalTrigger.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    #proposalTrigger:hover {
+      border-color: rgba(255, 155, 200, 0.82);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75), 0 0 24px rgba(234, 128, 176, 0.34);
+    }
+
+    #proposalTrigger:active {
+      transform: translateX(-50%) scale(0.96);
+    }
+
+    #proposalOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    #proposalOverlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #proposalCard {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      padding: 32px 24px 28px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 0%, rgba(190, 38, 92, 0.22), rgba(8, 2, 6, 0.96) 72%);
+      border: 1px solid rgba(234, 128, 176, 0.34);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.92), 0 0 36px rgba(234, 128, 176, 0.14);
+      text-align: center;
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #proposalOverlay.open #proposalCard {
+      transform: translateY(0) scale(1);
+    }
+
+    #closeProposal {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(234, 128, 176, 0.22);
+      background: transparent;
+      color: rgba(248, 198, 220, 0.72);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    #closeProposal:hover {
+      color: #ffffff;
+      border-color: rgba(234, 128, 176, 0.6);
+    }
+
+    .proposal-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .proposal-line {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 300;
+      letter-spacing: 0.015em;
+      line-height: 1.55;
+    }
+
+    .line-mine {
+      font-size: clamp(14.5px, 4.1vw, 17px);
+      color: #fde7f1;
+    }
+
+    .line-habibi {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(20px, 5.6vw, 24px);
+      font-weight: 600;
+      color: #ff9bc7;
+      text-shadow: 0 0 14px rgba(234, 128, 176, 0.35);
+      letter-spacing: 0.02em;
+    }
+
+    .line-wife {
+      font-size: clamp(15px, 4.3vw, 17.5px);
+      font-weight: 400;
+      color: #fff0f7;
+      text-shadow: 0 0 14px rgba(234, 128, 176, 0.32);
+    }
+
+    .proposal-divider {
+      width: 54px;
+      height: 1px;
+      margin: 18px auto 12px;
+      background: linear-gradient(90deg, transparent, rgba(234, 128, 176, 0.65), transparent);
+    }
+
+    .proposal-signature {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(24px, 6.6vw, 29px);
+      color: #ff99c6;
+      text-shadow: 0 0 16px rgba(234, 128, 176, 0.45);
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <button id="proposalTrigger" type="button" aria-label="Open proposal">
+    Open my heart ♡
+  </button>
+
+  <button id="audioBtn" class="muted" type="button" aria-label="Toggle music" aria-pressed="false">
+    <svg id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+    <span id="audioLabel">Sound Off</span>
+  </button>
+
+  <div id="proposalOverlay" role="dialog" aria-modal="true" aria-labelledby="proposalText">
+    <div id="proposalCard">
+      <button id="closeProposal" type="button" aria-label="Close proposal">&times;</button>
+      <div id="proposalText" class="proposal-lines">
+        <p class="proposal-line line-mine">Will you be mine, Sumu?</p>
+        <p class="proposal-line line-habibi">Will you be my Habibi. Hayati. Roohi.</p>
+        <p class="proposal-line line-wife">Will you be my wife?</p>
+      </div>
+      <div class="proposal-divider"></div>
+      <div class="proposal-signature">&mdash; Your Robbani ♡</div>
+    </div>
+  </div>
+    <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      let width = window.innerWidth || 390;
+      let height = window.innerHeight || 844;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      let cx = width * 0.5;
+      let cy = height * 0.47;
+      let heartScale = 14;
+
+      function computeMetrics() {
+        width = Math.max(280, window.innerWidth || document.documentElement.clientWidth || 390);
+        height = Math.max(400, window.innerHeight || document.documentElement.clientHeight || 844);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const maxHeartWidth = width * 0.86;
+        const maxHeartHeight = height * 0.54;
+        heartScale = Math.max(7.2, Math.min(maxHeartWidth / 32, maxHeartHeight / 29, 20.5));
+
+        cx = width * 0.5;
+        cy = height * 0.465;
+      }
+
+      function heartX(t) {
+        const s = Math.sin(t);
+        return 16 * s * s * s;
+      }
+
+      function heartY(t) {
+        return -(
+          13 * Math.cos(t) -
+          5 * Math.cos(2 * t) -
+          2 * Math.cos(3 * t) -
+          Math.cos(4 * t)
+        );
+      }
+
+      const LABEL_TEXT = 'I LOVE YOU SUMU';
+      const LABEL_COUNT = 86;
+      const REVEAL_DURATION = 3.0;
+      const ANGULAR_SPEED = 0.068;
+      const CENTERPIECE_START = 0.35;
+      const RAIN_START = 0.55;
+      const BUTTON_SHOW_AT = 2.2;
+
+      const labelSprite = {
+        canvas: document.createElement('canvas'),
+        w: 140,
+        h: 28
+      };
+
+      function buildLabelSprite() {
+        const fontSize = Math.max(10.5, Math.min(13.5, heartScale * 0.92));
+        const padX = 16;
+        const padY = 12;
+
+        const measureCtx = labelSprite.canvas.getContext('2d');
+        measureCtx.font = `600 ${fontSize}px "Poppins", -apple-system, BlinkMacSystemFont, sans-serif`;
+        const textWidth = Math.ceil(measureCtx.measureText(LABEL_TEXT).width);
+
+        const logicalW = textWidth + padX * 2;
+        const logicalH = Math.ceil(fontSize * 1.65) + padY * 2;
+        const sDpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        labelSprite.canvas.width = Math.round(logicalW * sDpr);
+        labelSprite.canvas.height = Math.round(logicalH * sDpr);
+        labelSprite.w = logicalW;
+        labelSprite.h = logicalH;
+
+        const g = labelSprite.canvas.getContext('2d');
+        g.setTransform(sDpr, 0, 0, sDpr, 0, 0);
+        g.clearRect(0, 0, logicalW, logicalH);
+
+        g.font = `600 ${fontSize}px "Poppins", -apple-system, BlinkMacSystemFont, sans-serif`;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+
+        const midX = logicalW * 0.5;
+        const midY = logicalH * 0.5;
+
+        g.shadowColor = '#ea80b0';
+        g.shadowBlur = 10;
+        g.fillStyle = '#ea80b0';
+        g.fillText(LABEL_TEXT, midX, midY);
+
+        g.shadowColor = 'rgba(255, 115, 175, 0.85)';
+        g.shadowBlur = 5;
+        g.fillStyle = '#f49ac2';
+        g.fillText(LABEL_TEXT, midX, midY);
+
+        g.shadowBlur = 0;
+        g.fillStyle = '#ffd6e9';
+        g.fillText(LABEL_TEXT, midX, midY);
+      }
+
+      const RAIN_CHARS = Array.from('I LOVE YOU SUMU ');
+      let rainColumns = [];
+      let rainFontSize = 14;
+
+      function initRain() {
+        rainFontSize = Math.max(12, Math.min(15, Math.round(width * 0.036)));
+        const colSpacing = Math.max(18, Math.round(rainFontSize * 1.45));
+        const count = Math.floor(width / colSpacing);
+        const startX = (width - count * colSpacing) * 0.5 + colSpacing * 0.5;
+
+        rainColumns = [];
+        for (let i = 0; i < count; i++) {
+          const active = (i % 2 === 0) || Math.random() < 0.32;
+          const trailLen = 7 + Math.floor(Math.random() * 11);
+          rainColumns.push({
+            x: startX + i * colSpacing,
+            y: -Math.random() * height * 1.4,
+            speed: 38 + Math.random() * 44,
+            trailLen,
+            charOffset: Math.floor(Math.random() * RAIN_CHARS.length),
+            stepAccum: 0,
+            active
+          });
+        }
+      }
+
+      function updateAndDrawRain(dt, elapsed) {
+        if (elapsed < RAIN_START) return;
+        const globalFade = Math.min(1, (elapsed - RAIN_START) / 1.4);
+
+        ctx.save();
+        ctx.font = `500 ${rainFontSize}px monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+
+        for (let i = 0; i < rainColumns.length; i++) {
+          const col = rainColumns[i];
+          if (!col.active) continue;
+
+          col.y += col.speed * dt;
+          col.stepAccum += col.speed * dt;
+
+          if (col.stepAccum >= rainFontSize) {
+            const steps = Math.floor(col.stepAccum / rainFontSize);
+            col.charOffset = (col.charOffset + steps) % RAIN_CHARS.length;
+            col.stepAccum -= steps * rainFontSize;
+          }
+
+          const headRow = Math.floor(col.y / rainFontSize);
+          const headY = headRow * rainFontSize;
+
+          if (headY - col.trailLen * rainFontSize > height + 20) {
+            col.y = -(4 + Math.random() * 14) * rainFontSize;
+            col.speed = 36 + Math.random() * 45;
+            col.trailLen = 7 + Math.floor(Math.random() * 11);
+            continue;
+          }
+
+          for (let k = 0; k < col.trailLen; k++) {
+            const drawY = headY - k * rainFontSize;
+            if (drawY < -rainFontSize || drawY > height + rainFontSize) continue;
+
+            const ch = RAIN_CHARS[(col.charOffset - k + RAIN_CHARS.length * 16) % RAIN_CHARS.length];
+            if (ch === ' ') continue;
+
+            const ratio = k / col.trailLen;
+            let color;
+            let alpha = globalFade;
+
+            if (k === 0) {
+              color = '#ff7ab3';
+              alpha *= 0.88;
+            } else if (k === 1) {
+              color = '#e0245e';
+              alpha *= 0.72;
+            } else if (ratio < 0.55) {
+              color = '#9e1138';
+              alpha *= (1 - ratio * 0.55) * 0.56;
+            } else {
+              color = '#52071b';
+              alpha *= Math.max(0.05, (1 - ratio) * 0.45);
+            }
+
+            ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+            ctx.fillStyle = color;
+            ctx.fillText(ch, col.x, drawY);
+          }
+        }
+
+        ctx.restore();
+      }
+        function drawHeart(elapsed) {
+        const revealProgress = Math.min(1, elapsed / REVEAL_DURATION);
+        const pulse = 1 + 0.014 * Math.sin(elapsed * 2.1);
+        const currentScale = heartScale * pulse;
+
+        const phaseOffset = Math.max(0, elapsed - REVEAL_DURATION * 0.65) * ANGULAR_SPEED;
+        const maxAngle = revealProgress * Math.PI * 2;
+
+        const halfW = labelSprite.w / 2;
+        const halfH = labelSprite.h / 2;
+
+        ctx.save();
+        for (let i = 0; i < LABEL_COUNT; i++) {
+          const baseAngle = (i / LABEL_COUNT) * Math.PI * 2;
+
+          if (revealProgress < 1 && baseAngle > maxAngle) continue;
+
+          let alpha = 0.94;
+          if (revealProgress < 1) {
+            const edgeDist = maxAngle - baseAngle;
+            if (edgeDist < 0.25) {
+              alpha = Math.max(0.1, (edgeDist / 0.25) * 0.94);
+            }
+          }
+
+          const t = baseAngle + phaseOffset;
+          const x = cx + heartX(t) * currentScale;
+          const y = cy + heartY(t) * currentScale;
+
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(labelSprite.canvas, x - halfW, y - halfH, labelSprite.w, labelSprite.h);
+        }
+        ctx.restore();
+      }
+
+      function drawCenterpiece(elapsed) {
+        if (elapsed < CENTERPIECE_START) return;
+
+        const fadeIn = Math.min(1, (elapsed - CENTERPIECE_START) / 1.4);
+        const breath = 0.86 + 0.14 * Math.sin(elapsed * 1.45);
+        const alpha = fadeIn * breath;
+
+        const nameSize = Math.max(22, Math.min(36, heartScale * 2.15));
+        const subSize = Math.max(10.5, Math.min(13.5, heartScale * 0.82));
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, Math.max(48, heartScale * 5.2));
+        grad.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
+        grad.addColorStop(0.65, 'rgba(0, 0, 0, 0.28)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(48, heartScale * 5.2), 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `400 ${nameSize}px "Great Vibes", cursive`;
+        ctx.shadowColor = 'rgba(234, 128, 176, 0.75)';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#ffe1ef';
+        ctx.fillText('Sumu', cx, cy - subSize * 0.45);
+
+        ctx.shadowBlur = 6;
+        ctx.font = `400 ${subSize}px "Poppins", sans-serif`;
+        ctx.fillStyle = 'rgba(248, 184, 214, 0.82)';
+        ctx.fillText('R ♡ S', cx, cy + nameSize * 0.56);
+
+        ctx.restore();
+      }
+
+      const burstParticles = [];
+
+      function spawnProposalBurst() {
+        const count = 42;
+        for (let i = 0; i < count; i++) {
+          const isHeart = i % 3 !== 0;
+          const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.25;
+          const speed = 55 + Math.random() * 145;
+          burstParticles.push({
+            x: cx + (Math.random() - 0.5) * 90,
+            y: cy + (Math.random() - 0.5) * 60,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 25,
+            size: isHeart ? 6 + Math.random() * 7 : 1.8 + Math.random() * 2.4,
+            alpha: 1,
+            decay: 0.34 + Math.random() * 0.26,
+            driftPhase: Math.random() * Math.PI * 2,
+            isHeart,
+            color: i % 2 === 0 ? '#ff94c2' : '#ffd8e9'
+          });
+        }
+      }
+
+      function drawMiniHeart(x, y, size, color, alpha) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.fillStyle = color;
+        ctx.shadowColor = '#ea80b0';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        const topCurveHeight = size * 0.3;
+        ctx.moveTo(x, y + topCurveHeight);
+        ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+        ctx.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.25, x, y + size);
+        ctx.bezierCurveTo(x, y + (size + topCurveHeight) / 1.25, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+        ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function updateAndDrawBurst(dt) {
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const p = burstParticles[i];
+          p.driftPhase += dt * 3.4;
+          p.x += (p.vx + Math.sin(p.driftPhase) * 22) * dt;
+          p.y += p.vy * dt;
+          p.vy += 38 * dt;
+          p.vx *= 0.985;
+          p.alpha -= p.decay * dt;
+
+          if (p.alpha <= 0 || p.y < -40 || p.y > height + 40) {
+            burstParticles.splice(i, 1);
+            continue;
+          }
+
+          if (p.isHeart) {
+            drawMiniHeart(p.x, p.y, p.size, p.color, p.alpha);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = '#ea80b0';
+            ctx.shadowBlur = 6;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+            const audioBtn = document.getElementById('audioBtn');
+      const audioLabel = document.getElementById('audioLabel');
+      const soundIcon = document.getElementById('soundIcon');
+
+      const ICON_MUTED = `
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      `;
+
+      const ICON_PLAYING = `
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      `;
+
+      let audioCtx = null;
+      let masterGain = null;
+      let isMusicPlaying = false;
+      let schedulerTimer = null;
+      let stepIndex = 0;
+
+      const BPM = 76;
+      const STEP_SEC = (60 / BPM) / 2;
+
+      const CHORDS = [
+        [155.56, 233.08, 293.66, 349.23, 392.00],
+        [130.81, 196.00, 233.08, 293.66, 311.13],
+        [207.65, 261.63, 311.13, 392.00, 466.16],
+        [233.08, 293.66, 392.00, 466.16, 523.25]
+      ];
+
+      const BASS_NOTES = [77.78, 65.41, 103.83, 116.54];
+
+      const MELODY_PATTERN = [
+        587.33, 0, 523.25, 466.16, 0, 392.00, 466.16, 0,
+        523.25, 0, 466.16, 392.00, 0, 349.23, 392.00, 0,
+        466.16, 0, 392.00, 349.23, 0, 311.13, 392.00, 466.16,
+        523.25, 0, 466.16, 392.00, 349.23, 0, 293.66, 0
+      ];
+
+      function initAudioGraph() {
+        if (audioCtx) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        audioCtx = new AudioContextClass();
+
+        const lowpass = audioCtx.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 1850;
+        lowpass.Q.value = 0.7;
+
+        const delay = audioCtx.createDelay(1.0);
+        delay.delayTime.value = (60 / BPM) * 0.75;
+
+        const delayFeedback = audioCtx.createGain();
+        delayFeedback.gain.value = 0.24;
+
+        const delayFilter = audioCtx.createBiquadFilter();
+        delayFilter.type = 'lowpass';
+        delayFilter.frequency.value = 1200;
+
+        delay.connect(delayFilter);
+        delayFilter.connect(delayFeedback);
+        delayFeedback.connect(delay);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0001;
+
+        lowpass.connect(masterGain);
+        delayFilter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        audioCtx._bus = { lowpass, delay };
+      }
+
+      function playRhodesChord(freqs, startTime, duration) {
+        if (!audioCtx || !audioCtx._bus) return;
+        const { lowpass, delay } = audioCtx._bus;
+
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const noteGain = audioCtx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, startTime);
+
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(f * 2, startTime);
+
+          const tineGain = audioCtx.createGain();
+          tineGain.gain.setValueAtTime(0.025, startTime);
+          tineGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.35);
+
+          const peak = idx === 0 ? 0.055 : 0.038;
+          noteGain.gain.setValueAtTime(0.0001, startTime);
+          noteGain.gain.linearRampToValueAtTime(peak, startTime + 0.045);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+          osc.connect(noteGain);
+          osc2.connect(tineGain);
+          tineGain.connect(noteGain);
+
+          noteGain.connect(lowpass);
+          noteGain.connect(delay);
+
+          osc.start(startTime);
+          osc2.start(startTime);
+          osc.stop(startTime + duration + 0.05);
+          osc2.stop(startTime + duration + 0.05);
+        });
+      }
+
+      function playSubBass(freq, startTime, duration) {
+        if (!audioCtx || !audioCtx._bus) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.linearRampToValueAtTime(0.14, startTime + 0.035);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx._bus.lowpass);
+
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.04);
+      }
+
+      function playCoolLeadNote(freq, startTime, duration) {
+        if (!audioCtx || !audioCtx._bus || !freq) return;
+        const { lowpass, delay } = audioCtx._bus;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.linearRampToValueAtTime(0.052, startTime + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(lowpass);
+        gain.connect(delay);
+
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.05);
+      }
+
+      function playSoftBeat(stepInBar, startTime) {
+        if (!audioCtx || !audioCtx._bus) return;
+
+        if (stepInBar === 0 || stepInBar === 5) {
+          const kickOsc = audioCtx.createOscillator();
+          const kickGain = audioCtx.createGain();
+          kickOsc.type = 'sine';
+          kickOsc.frequency.setValueAtTime(115, startTime);
+          kickOsc.frequency.exponentialRampToValueAtTime(42, startTime + 0.14);
+
+          kickGain.gain.setValueAtTime(0.16, startTime);
+          kickGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.18);
+
+          kickOsc.connect(kickGain);
+          kickGain.connect(audioCtx._bus.lowpass);
+          kickOsc.start(startTime);
+          kickOsc.stop(startTime + 0.2);
+        }
+
+        if (stepInBar === 2 || stepInBar === 6) {
+          const rimOsc = audioCtx.createOscillator();
+          const rimGain = audioCtx.createGain();
+          rimOsc.type = 'triangle';
+          rimOsc.frequency.setValueAtTime(420, startTime);
+          rimOsc.frequency.exponentialRampToValueAtTime(160, startTime + 0.045);
+
+          rimGain.gain.setValueAtTime(0.032, startTime);
+          rimGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.055);
+
+          rimOsc.connect(rimGain);
+          rimGain.connect(audioCtx._bus.lowpass);
+          rimOsc.start(startTime);
+          rimOsc.stop(startTime + 0.06);
+        }
+      }
+
+      function scheduleStep() {
+        if (!isMusicPlaying || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const barIndex = Math.floor(stepIndex / 8) % CHORDS.length;
+        const stepInBar = stepIndex % 8;
+        const melodyStep = stepIndex % MELODY_PATTERN.length;
+
+        if (stepInBar === 0) {
+          playRhodesChord(CHORDS[barIndex], now + 0.01, STEP_SEC * 7.8);
+          playSubBass(BASS_NOTES[barIndex], now + 0.01, STEP_SEC * 5.2);
+        } else if (stepInBar === 6) {
+          const nextBass = BASS_NOTES[(barIndex + 1) % BASS_NOTES.length] * 1.5;
+          playSubBass(nextBass, now + 0.01, STEP_SEC * 1.8);
+        }
+
+        playSoftBeat(stepInBar, now + 0.01);
+
+        const melFreq = MELODY_PATTERN[melodyStep];
+        if (melFreq) {
+          playCoolLeadNote(melFreq, now + 0.01, STEP_SEC * 2.2);
+        }
+
+        stepIndex++;
+      }
+
+      function updateAudioUI(playing) {
+        isMusicPlaying = playing;
+        audioBtn.setAttribute('aria-pressed', String(playing));
+        if (playing) {
+          audioBtn.classList.remove('muted');
+          audioBtn.classList.add('playing');
+          audioLabel.textContent = 'Sound On';
+          soundIcon.innerHTML = ICON_PLAYING;
+        } else {
+          audioBtn.classList.remove('playing');
+          audioBtn.classList.add('muted');
+          audioLabel.textContent = 'Sound Off';
+          soundIcon.innerHTML = ICON_MUTED;
+        }
+      }
+
+      async function startMusic() {
+        initAudioGraph();
+        if (!audioCtx) return;
+
+        if (audioCtx.state === 'suspended') {
+          try {
+            await audioCtx.resume();
+          } catch (_) {
+            return;
+          }
+        }
+
+        updateAudioUI(true);
+
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+        masterGain.gain.linearRampToValueAtTime(0.85, now + 0.55);
+
+        if (schedulerTimer === null) {
+          scheduleStep();
+          schedulerTimer = window.setInterval(scheduleStep, STEP_SEC * 1000);
+        }
+      }
+
+      function stopMusic() {
+        if (schedulerTimer !== null) {
+          clearInterval(schedulerTimer);
+          schedulerTimer = null;
+        }
+        if (audioCtx && masterGain) {
+          const now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+        }
+        updateAudioUI(false);
+      }
+
+      function toggleMusic() {
+        if (isMusicPlaying) {
+          stopMusic();
+        } else {
+          startMusic();
+        }
+      }
+
+      audioBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMusic();
+      });
+
+      const proposalTrigger = document.getElementById('proposalTrigger');
+      const proposalOverlay = document.getElementById('proposalOverlay');
+      const closeProposal = document.getElementById('closeProposal');
+
+      let proposalButtonShown = false;
+      let userHasInteractedAudio = false;
+
+      function openProposalCard() {
+        proposalOverlay.classList.add('open');
+        spawnProposalBurst();
+        if (!userHasInteractedAudio) {
+          userHasInteractedAudio = true;
+          startMusic();
+        }
+      }
+
+      function closeProposalCard() {
+        proposalOverlay.classList.remove('open');
+      }
+
+      proposalTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openProposalCard();
+      });
+
+      closeProposal.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeProposalCard();
+      });
+
+      proposalOverlay.addEventListener('click', (e) => {
+        if (e.target === proposalOverlay) {
+          closeProposalCard();
+        }
+      });
+
+      document.addEventListener('pointerdown', () => {
+        if (!userHasInteractedAudio) {
+          userHasInteractedAudio = true;
+          startMusic();
+        }
+      }, { passive: true });
+
+      computeMetrics();
+      buildLabelSprite();
+      initRain();
+
+      window.addEventListener('resize', () => {
+        computeMetrics();
+        buildLabelSprite();
+        initRain();
+      });
+
+      let startTime = null;
+      let lastFrameTime = null;
+
+      function frame(now) {
+        if (startTime === null) startTime = now;
+        if (lastFrameTime === null) lastFrameTime = now;
+
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        const elapsed = (now - startTime) / 1000;
+
+        if (!proposalButtonShown && elapsed >= BUTTON_SHOW_AT) {
+          proposalButtonShown = true;
+          proposalTrigger.classList.add('visible');
+        }
+
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, width, height);
+
+        updateAndDrawRain(dt, elapsed);
+        drawCenterpiece(elapsed);
+        drawHeart(elapsed);
+        updateAndDrawBurst(dt);
+
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
